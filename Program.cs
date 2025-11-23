@@ -24,7 +24,7 @@ builder.Services.AddCors(options =>
                               var front_url = Environment.GetEnvironmentVariable("FRONTEND_URL");
                               policy
                               //.SetIsOriginAllowed(origin => new Uri(origin).IsLoopback)
-                              .WithOrigins(front_url ?? "http://aistester.com", "http://localhost:5533")
+                              .WithOrigins(front_url ?? "http://aistester.com", "http://localhost:5533", "https://helpful-brioche-47da46.netlify.app/")
                               .AllowAnyHeader().AllowAnyMethod();
                           }
                       });
