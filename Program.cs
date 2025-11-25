@@ -106,15 +106,20 @@ var app = builder.Build();
 
 AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
 
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
+//if (app.Environment.IsDevelopment())
+//{
+//    app.UseSwagger();
+//    app.UseSwaggerUI();
+//}
+
+app.UseSwagger();
+app.UseSwaggerUI();
+
+
 
 //app.MapIdentityApi<ApplicationUser>();
 
-app.UseHttpsRedirection();
+//app.UseHttpsRedirection();
 
 app.UseCors(MyAllowSpecificOrigins);
 
@@ -146,11 +151,14 @@ using (var scope = app.Services.CreateScope())
     var ctx = scope.ServiceProvider.GetRequiredService<MainDbContext>();
 
     string? userName = Environment.GetEnvironmentVariable("ADMIN_USERNAME") ?? builder.Configuration["Admin:UserName"] ?? "admin";
-    var password = builder.Configuration["Admin:Password"] ?? builder.Configuration["Admin:Pw"] ?? Environment.GetEnvironmentVariable("ADMIN_PASSWORD");
-    if (password == null)
-    {
-        throw new Exception("Provide password for admin");
-    }
+    var password = builder.Configuration["Admin:Password"] 
+        ?? builder.Configuration["Admin:Pw"] 
+        ?? Environment.GetEnvironmentVariable("ADMIN_PASSWORD")
+        ?? "default_admin_password_123";
+    //if (password == null)
+    //{
+    //    throw new Exception("Provide password for admin");
+    //}
 
     ApplicationUser? user = await userManager.FindByNameAsync(userName);
     if (user != null)
@@ -187,6 +195,16 @@ using (var scope = app.Services.CreateScope())
     }
 }
 
-app.Urls.Add(Environment.GetEnvironmentVariable("LOCAL_URL_HTTP"));
-app.Urls.Add(Environment.GetEnvironmentVariable("LOCAL_URL_HTTPS"));
+//app.Urls.Add(Environment.GetEnvironmentVariable("LOCAL_URL_HTTP"));
+//app.Urls.Add(Environment.GetEnvironmentVariable("LOCAL_URL_HTTPS"));
+
+var httpUrl = Environment.GetEnvironmentVariable("LOCAL_URL_HTTP");
+var httpsUrl = Environment.GetEnvironmentVariable("LOCAL_URL_HTTPS");
+
+if (!string.IsNullOrEmpty(httpUrl))
+    app.Urls.Add(httpUrl);
+
+if (!string.IsNullOrEmpty(httpsUrl))
+    app.Urls.Add(httpsUrl);
+
 app.Run();
